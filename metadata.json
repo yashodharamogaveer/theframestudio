@@ -1,0 +1,6 @@
+{
+  "name": "FrameStudio Admin",
+  "description": "Standalone mobile-first administration console for FrameStudio video shooting and production agency.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

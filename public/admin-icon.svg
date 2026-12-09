@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1E3A2F"/>
+      <stop offset="100%" stop-color="#0F1F18"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DFC484"/>
+      <stop offset="100%" stop-color="#B8974F"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="#C9A962" stroke-opacity="0.28" stroke-width="4"/>
+  <!-- Clapperboard Slate Top (angled open) -->
+  <g transform="translate(96, 108)">
+    <g transform="rotate(-9 160 44)">
+      <rect x="8" y="8" width="304" height="54" rx="12" fill="url(#goldGrad)"/>
+      <path d="M58 8 L96 8 L70 62 L32 62 Z" fill="#0F1F18"/>
+      <path d="M134 8 L172 8 L146 62 L108 62 Z" fill="#0F1F18"/>
+      <path d="M210 8 L248 8 L222 62 L184 62 Z" fill="#0F1F18"/>
+    </g>
+    <!-- Main Clapper Body -->
+    <rect x="8" y="80" width="304" height="214" rx="26" fill="#FCFBF8"/>
+    <!-- Viewfinder Corners -->
+    <path d="M54 146 V122 H84 M236 122 H266 V146 M54 230 V254 H84 M236 254 H266 V230"
+          fill="none" stroke="#162C22" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Center Lens Ring & Play/Record Core -->
+    <circle cx="160" cy="188" r="48" fill="none" stroke="#162C22" stroke-width="14"/>
+    <circle cx="160" cy="188" r="22" fill="#B8974F"/>
+  </g>
+</svg>
