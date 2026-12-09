@@ -12,12 +12,16 @@ export default defineConfig(() => {
     ? dotenv.parse(fs.readFileSync(envLocalPath))
     : {};
 
+  const stripQuotes = (v?: string) => (v ?? '').trim().replace(/^["']|["']$/g, '').trim();
+  const resolvedUrl = stripQuotes(process.env.VITE_SUPABASE_URL || localEnv.VITE_SUPABASE_URL);
+  const resolvedAnon = stripQuotes(process.env.VITE_SUPABASE_ANON_KEY || localEnv.VITE_SUPABASE_ANON_KEY);
+
   const defineOverrides: Record<string, string> = {};
-  if (localEnv.VITE_SUPABASE_URL) {
-    defineOverrides['import.meta.env.VITE_SUPABASE_URL'] = JSON.stringify(localEnv.VITE_SUPABASE_URL);
+  if (resolvedUrl) {
+    defineOverrides['import.meta.env.VITE_SUPABASE_URL'] = JSON.stringify(resolvedUrl);
   }
-  if (localEnv.VITE_SUPABASE_ANON_KEY) {
-    defineOverrides['import.meta.env.VITE_SUPABASE_ANON_KEY'] = JSON.stringify(localEnv.VITE_SUPABASE_ANON_KEY);
+  if (resolvedAnon) {
+    defineOverrides['import.meta.env.VITE_SUPABASE_ANON_KEY'] = JSON.stringify(resolvedAnon);
   }
 
   return {

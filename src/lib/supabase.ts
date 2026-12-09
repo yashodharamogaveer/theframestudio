@@ -2,8 +2,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import * as tus from 'tus-js-client';
 import type { StorageBucketName } from '../types/database';
 
-const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
-const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
+const cleanEnv = (val: string | undefined): string =>
+  (val ?? '').trim().replace(/^["']|["']$/g, '').trim();
+
+const rawUrl = cleanEnv(import.meta.env.VITE_SUPABASE_URL as string | undefined).replace(/\/+$/, '');
+const rawAnonKey = cleanEnv(import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 
 export const supabaseUrl = rawUrl;
 export const isSupabaseConfigured =

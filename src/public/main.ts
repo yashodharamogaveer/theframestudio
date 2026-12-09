@@ -5,8 +5,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 const OFFICIAL_LOGO_URL = '/assets/aistudio/ChatGPT_Image_May_16__2026__07_42_19_PM_666a0877.png';
 const DEFAULT_HERO_IMAGE = '/assets/hero-cinema.jpg';
 
-const rawUrl = (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() ?? '';
-const rawAnonKey = (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() ?? '';
+const cleanEnv = (val: string | undefined): string =>
+  (val ?? '').trim().replace(/^["']|["']$/g, '').trim();
+
+const rawUrl = cleanEnv(import.meta.env.VITE_SUPABASE_URL as string | undefined).replace(/\/+$/, '');
+const rawAnonKey = cleanEnv(import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined);
 
 const isSupabaseConfigured =
   Boolean(rawUrl) &&
@@ -1477,18 +1480,69 @@ function initInteractions(): void {
     }
   });
 
-  // Scroll progress & back to top
+  // Scroll progress, back to top, and smooth blue-to-black shade transition
   const tp = $('tp');
-  window.addEventListener(
-    'scroll',
-    () => {
-      const m = document.documentElement.scrollHeight - window.innerHeight;
-      const pg = $('pg');
-      if (pg) pg.style.transform = `scaleX(${m > 0 ? window.scrollY / m : 0})`;
-      tp?.classList.toggle('show', window.scrollY > 600);
-    },
-    { passive: true }
-  );
+  const rootStyle = document.documentElement.style;
+  const themeMeta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const lerp = (a: number, b: number, t: number) => Math.round(a + (b - a) * t);
+  const mixRgb = (c1: [number, number, number], c2: [number, number, number], t: number) =>
+    `rgb(${lerp(c1[0], c2[0], t)}, ${lerp(c1[1], c2[1], t)}, ${lerp(c1[2], c2[2], t)})`;
+  const mixRgba = (
+    c1: [number, number, number, number],
+    c2: [number, number, number, number],
+    t: number
+  ) =>
+    `rgba(${lerp(c1[0], c2[0], t)}, ${lerp(c1[1], c2[1], t)}, ${lerp(c1[2], c2[2], t)}, ${(c1[3] + (c2[3] - c1[3]) * t).toFixed(2)})`;
+
+  let lastThemeT = -1;
+  const updateScrollTheme = () => {
+    const heroEl = document.querySelector<HTMLElement>('.hero');
+    const heroH = heroEl ? heroEl.offsetHeight : window.innerHeight;
+    const startY = heroH * 0.2;
+    const spanY = Math.max(520, heroH * 1.45);
+    const rawT = Math.min(1, Math.max(0, (window.scrollY - startY) / spanY));
+    const t = Math.round(rawT * 200) / 200;
+    if (t === lastThemeT) return;
+    lastThemeT = t;
+
+    rootStyle.setProperty('--bg', mixRgb([3, 8, 28], [5, 5, 5], t));
+    rootStyle.setProperty('--bg2', mixRgb([7, 17, 51], [13, 13, 16], t));
+    rootStyle.setProperty('--card', mixRgb([11, 22, 61], [17, 17, 21], t));
+    rootStyle.setProperty('--card2', mixRgb([6, 14, 43], [11, 11, 14], t));
+    rootStyle.setProperty('--line', mixRgb([30, 50, 112], [38, 38, 44], t));
+    rootStyle.setProperty('--mut', mixRgb([180, 194, 230], [165, 169, 181], t));
+    rootStyle.setProperty('--hdr-bg', mixRgba([3, 8, 28, 0.86], [5, 5, 5, 0.9], t));
+    rootStyle.setProperty('--quote-a', mixRgb([15, 30, 82], [20, 20, 24], t));
+    rootStyle.setProperty('--quote-b', mixRgb([4, 10, 34], [7, 7, 9], t));
+    rootStyle.setProperty('--more-a', mixRgb([13, 27, 77], [20, 20, 24], t));
+    rootStyle.setProperty('--more-b', mixRgb([5, 11, 36], [7, 7, 9], t));
+    rootStyle.setProperty('--input-bg', mixRgb([5, 11, 36], [10, 10, 13], t));
+    rootStyle.setProperty('--dock-bg', mixRgba([7, 17, 51, 0.88], [14, 14, 18, 0.9], t));
+    rootStyle.setProperty('--ftr-end', mixRgb([1, 4, 15], [2, 2, 3], t));
+
+    if (themeMeta) {
+      themeMeta.content = t > 0.5 ? '#050505' : '#03081C';
+    }
+  };
+
+  let rafPending = false;
+  const onScrollUpdate = () => {
+    const m = document.documentElement.scrollHeight - window.innerHeight;
+    const pg = $('pg');
+    if (pg) pg.style.transform = `scaleX(${m > 0 ? window.scrollY / m : 0})`;
+    tp?.classList.toggle('show', window.scrollY > 600);
+    if (!rafPending) {
+      rafPending = true;
+      window.requestAnimationFrame(() => {
+        rafPending = false;
+        updateScrollTheme();
+      });
+    }
+  };
+
+  updateScrollTheme();
+  window.addEventListener('scroll', onScrollUpdate, { passive: true });
+  window.addEventListener('resize', updateScrollTheme, { passive: true });
   tp?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
   // Keyboard shortcuts & mobile dock focus guard

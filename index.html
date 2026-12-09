@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#03081C;--bg2:#071133;--card:#0B163D;--line:#1E3270;--tx:#FFFFFF;--mut:#B4C2E6;--gold:#F5EFE0;--navy:#1442D8;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#03081C;--bg2:#071133;--card:#0B163D;--card2:#060E2B;--line:#1E3270;--tx:#FFFFFF;--mut:#B4C2E6;--gold:#F5EFE0;--navy:#1442D8;--hdr-bg:rgba(3,8,28,.86);--quote-a:#0F1E52;--quote-b:#040A22;--more-a:#0D1B4D;--more-b:#050B24;--input-bg:#050B24;--dock-bg:rgba(7,17,51,.88);--ftr-end:#01040F;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--bg)}
 *,*:before,*:after{box-sizing:inherit}
 body{margin:0;background:var(--bg);color:var(--tx);font:400 16px/1.6 Manrope,system-ui,sans-serif;overflow-x:hidden}
@@ -38,7 +38,7 @@ section{padding:84px 0}
 html.maint .mt-banner{display:block}
 html.maint header{top:39px}
 /* nav */
-header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);background:rgba(3,8,28,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);background:var(--hdr-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:700 17px "Space Grotesk",sans-serif;white-space:nowrap}
 .logo img.brand-logo{height:44px;width:auto;aspect-ratio:14/5;object-fit:cover;object-position:50% 51%;border-radius:6px;display:block}
@@ -81,7 +81,7 @@ nav ul.open{transform:none}nav li a{display:block;padding:14px 0;border-bottom:1
 .panel{background:var(--card);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:28px;display:grid;grid-template-columns:1fr 1fr;gap:30px;animation:fade .35s}
 @keyframes fade{from{opacity:0;transform:translateX(12px)}}
 .panel ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.panel li{padding:12px 14px;border-left:2px solid var(--gold);background:#060E2B;border-radius:0 4px 4px 0}
+.panel li{padding:12px 14px;border-left:2px solid var(--gold);background:var(--card2);border-radius:0 4px 4px 0}
 .note{border:1px dashed var(--line);border-radius:6px;padding:12px 14px;font-size:14px;margin-top:16px}
 @media(max-width:760px){.panel{grid-template-columns:1fr;padding:20px}}
 /* work */
@@ -117,10 +117,10 @@ dialog p{margin:10px 0 18px}
 .pc .pr{font:700 28px "Space Grotesk";color:var(--gold)}.pc .pr small{font:400 13px Manrope;color:var(--mut);display:block}
 .pc p{flex:1;font-size:14px}
 /* quote */
-.quote{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;background:linear-gradient(135deg,#0F1E52,#040A22);border:1px solid var(--line);border-radius:10px;padding:34px}
+.quote{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:start;background:linear-gradient(135deg,var(--quote-a),var(--quote-b));border:1px solid var(--line);border-radius:10px;padding:34px}
 @media(max-width:800px){.quote{grid-template-columns:1fr;padding:22px}}
 label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
-input,select,textarea{width:100%;padding:13px;background:#050B24;border:1px solid var(--line);border-radius:4px;color:#fff;font:inherit;font-size:16px}
+input,select,textarea{width:100%;padding:13px;background:var(--input-bg);border:1px solid var(--line);border-radius:4px;color:#fff;font:inherit;font-size:16px}
 .est{font:700 40px "Space Grotesk";color:var(--gold);margin:6px 0}
 .chk{display:flex;gap:10px;align-items:center;margin-top:16px;color:var(--tx)}.chk input{width:20px;height:20px}
 /* steps */
@@ -150,7 +150,7 @@ footer{border-top:1px solid var(--line);padding:50px 0 100px;color:var(--mut);fo
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}html{scroll-behavior:auto}}
 
 .mb{display:none}
-footer{border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg),#01040F)}
+footer{border-top:1px solid var(--line);background:linear-gradient(180deg,var(--bg),var(--ftr-end))}
 .fc h3{color:var(--tx)}
 .soc{display:flex;gap:24px}.so{display:grid;justify-items:center;gap:8px;font-size:12px;color:var(--mut)}
 .s{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:#fff;transition:.2s;box-shadow:0 6px 18px rgba(0,0,0,.4)}
@@ -200,12 +200,12 @@ summary{min-height:44px;align-items:center}
 .fr{flex-direction:column;gap:38px}.soc .s{width:56px;height:56px}
 footer{padding:60px 0 132px}
 .wa,.top{display:none}
-.dock{display:flex;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;gap:10px;align-items:center;padding:8px;border-radius:99px;background:rgba(7,17,51,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(180,194,230,.18);box-shadow:0 12px 40px rgba(0,0,0,.55)}
+.dock{display:flex;position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;gap:10px;align-items:center;padding:8px;border-radius:99px;background:var(--dock-bg);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(180,194,230,.18);box-shadow:0 12px 40px rgba(0,0,0,.55)}
 .dock .dk{flex:1;justify-content:center;border-radius:99px;min-height:48px;font-size:16px}
 .dock .s{width:48px;height:48px;flex:none;box-shadow:none}
 }
 
-.more{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding:20px 24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,#0D1B4D,#050B24)}.more p{color:var(--tx)}
+.more{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding:20px 24px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(135deg,var(--more-a),var(--more-b))}.more p{color:var(--tx)}
 @media(max-width:700px){
 #work .wrap>p{display:block}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:visible;margin:20px 0 0;padding:0}.grid:after{display:none}

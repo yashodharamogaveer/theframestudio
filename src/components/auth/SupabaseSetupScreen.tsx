@@ -3,9 +3,9 @@ import { Clapperboard, Copy, Check, Database, Shield, Terminal } from 'lucide-re
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 
-const ENV_TEMPLATE = `VITE_SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
-VITE_SUPABASE_ANON_KEY="YOUR_SUPABASE_ANON_KEY"
-VITE_SITE_URL="http://localhost:3000"`;
+const ENV_TEMPLATE = `VITE_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
+VITE_SITE_URL=https://your-domain.vercel.app`;
 
 const ADMIN_SQL_SNIPPET = `DO $$
 DECLARE
@@ -61,7 +61,7 @@ export function SupabaseSetupScreen() {
                 1. Configure Environment Variables
               </h2>
               <p className="text-sm text-[#5E5B52] leading-relaxed">
-                This application enforces real Supabase Auth and Row-Level Security without mock bypasses. Add your Supabase Project URL and Anon Key to <code className="font-mono text-xs bg-[#EFE9DC] px-1.5 py-0.5 rounded">.env.local</code> (or Vercel Project Settings) and restart the server.
+                This application enforces real Supabase Auth and Row-Level Security without hardcoded credentials. Add <code className="font-mono text-xs bg-[#EFE9DC] px-1.5 py-0.5 rounded">VITE_SUPABASE_URL</code> and <code className="font-mono text-xs bg-[#EFE9DC] px-1.5 py-0.5 rounded">VITE_SUPABASE_ANON_KEY</code> (without surrounding quotes) to <code className="font-mono text-xs bg-[#EFE9DC] px-1.5 py-0.5 rounded">.env.local</code> locally, or under <strong>Vercel → Settings → Environment Variables</strong> (then click <strong>Redeploy</strong>).
               </p>
             </div>
           </div>
