@@ -16,7 +16,13 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useToast } from '../../contexts/ToastContext';
-import { logAdminActivity, removeStorageObject, supabase } from '../../lib/supabase';
+import {
+  getSignedStorageUrl,
+  logAdminActivity,
+  removeStorageObject,
+  supabase,
+  uploadStorageAsset,
+} from '../../lib/supabase';
 import {
   formatShortDate,
   parseInstagramUrl,
@@ -32,9 +38,13 @@ import type {
 import { Button } from '../ui/Button';
 import { Card, EmptyState, SkeletonRows } from '../ui/Card';
 import { Input, Select, Textarea, ToggleSwitch } from '../ui/FormFields';
-import { ImageUploadField, VideoDeviceUploader } from '../ui/MediaUploaders';
+import {
+  captureVideoFirstFrameFile,
+  ImageUploadField,
+  VideoDeviceUploader,
+} from '../ui/MediaUploaders';
 import { ConfirmDialog, Modal } from '../ui/Modal';
-import { StorageImage } from '../ui/StorageImage';
+import { ProjectThumbnail } from '../ui/StorageImage';
 import { VideoPreviewPlayer } from '../ui/VideoPreviewPlayer';
 
 interface ProjectFormState {
@@ -103,6 +113,7 @@ export function PortfolioView() {
   const [previewProject, setPreviewProject] = useState<PortfolioProject | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PortfolioProject | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [capturingThumb, setCapturingThumb] = useState(false);
 
   const loadData = async () => {
     if (!supabase) return;
@@ -352,6 +363,38 @@ export function PortfolioView() {
     }
   };
 
+  const handleCaptureFirstFrame = async () => {
+    if (!form.video_storage_path && !form.video_url) return;
+    setCapturingThumb(true);
+    try {
+      const videoUrl = form.video_storage_path
+        ? await getSignedStorageUrl('portfolio-videos', form.video_storage_path, 3600)
+        : form.video_url;
+      if (!videoUrl) throw new Error('Unable to access video stream URL.');
+      const thumbFile = await captureVideoFirstFrameFile(videoUrl, form.slug || form.title || 'project');
+      if (!thumbFile) throw new Error('Could not capture frame from video.');
+      const uploadCtrl = uploadStorageAsset({
+        bucket: 'portfolio-thumbnails',
+        file: thumbFile,
+        folder: 'thumbnails',
+      });
+      const res = await uploadCtrl.promise;
+      setForm((f) => ({
+        ...f,
+        thumbnail_path: res.storagePath,
+        thumbnail_url: res.signedUrl || '',
+      }));
+      showToast('Captured first frame as thumbnail', { variant: 'success' });
+    } catch (err) {
+      showToast('Frame capture failed', {
+        description: err instanceof Error ? err.message : 'Unable to capture video frame.',
+        variant: 'error',
+      });
+    } finally {
+      setCapturingThumb(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -447,11 +490,8 @@ export function PortfolioView() {
           {filteredProjects.map((project) => (
             <Card key={project.id} padding="none" className="overflow-hidden flex flex-col">
               <div className="relative aspect-video bg-[#162C22] overflow-hidden">
-                <StorageImage
-                  bucket="portfolio-thumbnails"
-                  storagePath={project.thumbnail_path}
-                  fallbackUrl={project.thumbnail_url}
-                  alt={project.title}
+                <ProjectThumbnail
+                  project={project}
                   fallbackLabel={project.title}
                   className="w-full h-full object-cover"
                 />
@@ -622,6 +662,13 @@ export function PortfolioView() {
             <VideoDeviceUploader
               currentStoragePath={form.video_storage_path}
               onUploaded={(path) => setForm((f) => ({ ...f, video_storage_path: path }))}
+              onThumbnailCaptured={({ storagePath, signedUrl }) =>
+                setForm((f) =>
+                  f.thumbnail_path || f.thumbnail_url
+                    ? f
+                    : { ...f, thumbnail_path: storagePath, thumbnail_url: signedUrl || '' }
+                )
+              }
               onClear={() => setForm((f) => ({ ...f, video_storage_path: '' }))}
             />
           )}
@@ -805,22 +852,37 @@ export function PortfolioView() {
             rows={3}
           />
 
-          <ImageUploadField
-            label="Custom Thumbnail Image"
-            bucket="portfolio-thumbnails"
-            folder="thumbnails"
-            currentPath={form.thumbnail_path}
-            currentUrl={form.thumbnail_url}
-            onUploaded={({ storagePath, signedUrl }) =>
-              setForm((f) => ({
-                ...f,
-                thumbnail_path: storagePath,
-                thumbnail_url: signedUrl || '',
-              }))
-            }
-            onClear={() => setForm((f) => ({ ...f, thumbnail_path: '', thumbnail_url: '' }))}
-            hint="Optional for YouTube (auto-fetches HQ frame if left blank). Recommended 16:9."
-          />
+          <div className="space-y-2">
+            <ImageUploadField
+              label="Custom Thumbnail Image"
+              bucket="portfolio-thumbnails"
+              folder="thumbnails"
+              currentPath={form.thumbnail_path}
+              currentUrl={form.thumbnail_url}
+              onUploaded={({ storagePath, signedUrl }) =>
+                setForm((f) => ({
+                  ...f,
+                  thumbnail_path: storagePath,
+                  thumbnail_url: signedUrl || '',
+                }))
+              }
+              onClear={() => setForm((f) => ({ ...f, thumbnail_path: '', thumbnail_url: '' }))}
+              hint="Auto-uses the first clip frame for device videos (and HQ frame for YouTube) if left blank."
+            />
+            {form.video_source === 'device' && (form.video_storage_path || form.video_url) && (
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  loading={capturingThumb}
+                  onClick={() => void handleCaptureFirstFrame()}
+                >
+                  Use First Clip Frame as Thumbnail
+                </Button>
+              </div>
+            )}
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <ToggleSwitch

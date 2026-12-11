@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image as ImageIcon,
-  Film,
   UploadCloud,
   Search,
   Trash2,
@@ -24,7 +23,7 @@ import { Button } from '../ui/Button';
 import { Card, EmptyState, SkeletonRows } from '../ui/Card';
 import { Input, Select } from '../ui/FormFields';
 import { ConfirmDialog, Modal } from '../ui/Modal';
-import { StorageImage } from '../ui/StorageImage';
+import { StorageImage, StorageVideoThumb } from '../ui/StorageImage';
 
 export function MediaLibraryView() {
   const { showToast } = useToast();
@@ -265,12 +264,12 @@ export function MediaLibraryView() {
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-[#FCFBF8] p-4 text-center">
-                    <Film className="w-8 h-8 text-[#C9A962] mb-2" />
-                    <span className="text-xs font-mono text-[#E4DED1] truncate max-w-full">
-                      {asset.mime_type}
-                    </span>
-                  </div>
+                  <StorageVideoThumb
+                    bucket={asset.bucket_name}
+                    storagePath={asset.storage_path}
+                    fallbackLabel={asset.mime_type}
+                    className="w-full h-full object-cover"
+                  />
                 )}
               </div>
 

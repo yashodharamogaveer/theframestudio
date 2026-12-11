@@ -2,7 +2,8 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const OFFICIAL_LOGO_URL = '/assets/aistudio/ChatGPT_Image_May_16__2026__07_42_19_PM_666a0877.png';
+const DEFAULT_LOGO_MARK_URL = '/assets/logo-mark.png';
+const DEFAULT_LOGO_FOOTER_URL = '/assets/logo-footer.png';
 const DEFAULT_HERO_IMAGE = '/assets/hero-cinema.jpg';
 
 const cleanEnv = (val: string | undefined): string =>
@@ -626,12 +627,12 @@ function openProjectDialog(w: WorkItem): void {
   dm.innerHTML = '';
   dm.className = 'dm';
 
-  if (w.videoSource === 'device' && w.videoStoragePath) {
-    const src = resolvePublicStorageUrl('portfolio-videos', w.videoStoragePath, w.videoUrl);
+  if (w.videoSource === 'device' && (w.videoStoragePath || w.videoUrl)) {
+    const src = isSafeUrl(resolvePublicStorageUrl('portfolio-videos', w.videoStoragePath, w.videoUrl));
     if (src) {
       dm.classList.add('on');
       const vid = document.createElement('video');
-      vid.src = src;
+      vid.src = w.thumbnailUrl ? src : `${src.split('#')[0]}#t=0.1`;
       vid.controls = true;
       vid.playsInline = true;
       vid.preload = 'metadata';
@@ -711,16 +712,49 @@ function renderPortfolio(activeCategory = 'All', animate = false): void {
   filtered.forEach((w) => {
     const t = document.createElement('button');
     t.type = 'button';
-    t.className = w.thumbnailUrl ? 'tile has-img' : 'tile';
+    const ytFallbackThumb =
+      !w.thumbnailUrl && w.videoSource === 'youtube' && w.youtubeId
+        ? `https://i.ytimg.com/vi/${encodeURIComponent(w.youtubeId)}/hqdefault.jpg`
+        : null;
+    const resolvedThumb = w.thumbnailUrl || ytFallbackThumb;
+    const deviceVideoSrc =
+      !resolvedThumb && w.videoSource === 'device' && (w.videoStoragePath || w.videoUrl)
+        ? isSafeUrl(resolvePublicStorageUrl('portfolio-videos', w.videoStoragePath, w.videoUrl))
+        : null;
+
+    t.className = resolvedThumb || deviceVideoSrc ? 'tile has-img' : 'tile';
     t.style.setProperty('--h', String(w.hue ?? 220));
 
-    if (w.thumbnailUrl) {
+    if (resolvedThumb) {
       const img = document.createElement('img');
       img.className = 'tile-bg';
-      img.src = w.thumbnailUrl;
+      img.src = resolvedThumb;
       img.alt = w.title;
       img.loading = 'lazy';
       t.appendChild(img);
+    } else if (deviceVideoSrc) {
+      const vid = document.createElement('video');
+      vid.className = 'tile-bg';
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.crossOrigin = 'anonymous';
+      vid.src = `${deviceVideoSrc.split('#')[0]}#t=0.1`;
+      vid.setAttribute('aria-hidden', 'true');
+      vid.addEventListener(
+        'loadedmetadata',
+        () => {
+          try {
+            if (vid.currentTime < 0.05 && Number.isFinite(vid.duration) && vid.duration > 0) {
+              vid.currentTime = Math.min(0.1, vid.duration * 0.05);
+            }
+          } catch {
+            // Ignore seek failure if browser restricts before playback
+          }
+        },
+        { once: true }
+      );
+      t.appendChild(vid);
     }
 
     const play = document.createElement('div');
@@ -875,26 +909,49 @@ function applySettingsAndContent(contentMap: Map<string, ContentBlock>): void {
     metaDesc.content = settings.seo_meta_description;
   }
 
-  // Logo & favicon
-  const resolvedLogo = resolvePublicStorageUrl('website-media', settings.logo_path, settings.logo_url);
+  // Logo & favicon (ignore legacy ChatGPT May-16 upload so the initial FrameStudio logo renders)
+  const isLegacyRemovedLogo = (val: string | null | undefined): boolean =>
+    Boolean(val && /chatgpt-image-may-16/i.test(val));
+  const activeLogoPath = isLegacyRemovedLogo(settings.logo_path) ? null : settings.logo_path;
+  const activeLogoUrl = isLegacyRemovedLogo(settings.logo_url) ? null : settings.logo_url;
+  const activeFavPath = isLegacyRemovedLogo(settings.favicon_path) ? null : settings.favicon_path;
+  const activeFavUrl = isLegacyRemovedLogo(settings.favicon_url) ? null : settings.favicon_url;
+
+  const resolvedLogo = resolvePublicStorageUrl('website-media', activeLogoPath, activeLogoUrl);
   const hdrLogo = $<HTMLImageElement>('hdr-logo');
+  const hdrName = $('hdr-name');
   const ftrLogo = $<HTMLImageElement>('ftr-logo');
+  const ftrTagline = $('ftr-tagline');
+
+  if (hdrName) {
+    hdrName.textContent = (settings.agency_name || DEFAULT_SETTINGS.agency_name).toUpperCase();
+  }
+  if (ftrTagline) {
+    ftrTagline.textContent = (settings.tagline || DEFAULT_SETTINGS.tagline).toLowerCase();
+  }
+
   if (resolvedLogo && hdrLogo && ftrLogo) {
     hdrLogo.src = resolvedLogo;
     hdrLogo.className = 'custom-logo';
+    hdrLogo.alt = settings.agency_name || DEFAULT_SETTINGS.agency_name;
+    if (hdrName) hdrName.style.display = 'none';
     ftrLogo.src = resolvedLogo;
     ftrLogo.className = 'flogo custom-logo';
+    if (ftrTagline) ftrTagline.style.display = 'none';
   } else if (hdrLogo && ftrLogo) {
-    hdrLogo.src = OFFICIAL_LOGO_URL;
-    hdrLogo.className = 'brand-logo';
-    ftrLogo.src = OFFICIAL_LOGO_URL;
-    ftrLogo.className = 'flogo brand-logo';
+    hdrLogo.src = DEFAULT_LOGO_MARK_URL;
+    hdrLogo.className = '';
+    hdrLogo.alt = '';
+    if (hdrName) hdrName.style.display = '';
+    ftrLogo.src = DEFAULT_LOGO_FOOTER_URL;
+    ftrLogo.className = 'flogo';
+    if (ftrTagline) ftrTagline.style.display = '';
   }
 
-  const resolvedFavicon = resolvePublicStorageUrl('website-media', settings.favicon_path, settings.favicon_url);
+  const resolvedFavicon = resolvePublicStorageUrl('website-media', activeFavPath, activeFavUrl);
   const favEl = $<HTMLLinkElement>('site-favicon');
   if (favEl) {
-    favEl.href = resolvedFavicon || OFFICIAL_LOGO_URL;
+    favEl.href = resolvedFavicon || DEFAULT_LOGO_MARK_URL;
   }
 
   // Hero media

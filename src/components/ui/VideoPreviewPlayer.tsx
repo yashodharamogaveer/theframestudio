@@ -92,10 +92,11 @@ export function VideoPreviewPlayer({ project }: VideoPreviewPlayerProps) {
         </div>
       );
     }
+    const hasPoster = Boolean(project.thumbnail_path || project.thumbnail_url);
     return (
       <div className="aspect-video w-full rounded-xl overflow-hidden bg-[#0F1F18] border border-[#E4DED1]">
         <video
-          src={signedVideoUrl}
+          src={hasPoster ? signedVideoUrl : `${signedVideoUrl.split('#')[0]}#t=0.1`}
           controls
           playsInline
           preload="metadata"

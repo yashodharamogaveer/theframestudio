@@ -131,15 +131,117 @@ export function ImageUploadField({
   );
 }
 
+export async function captureVideoFirstFrameFile(
+  source: File | string,
+  baseName = 'video-frame'
+): Promise<File | null> {
+  return new Promise((resolve) => {
+    const isBlobFile = source instanceof File;
+    const objectUrl = isBlobFile ? URL.createObjectURL(source) : source;
+    const video = document.createElement('video');
+    let settled = false;
+
+    const finish = (result: File | null) => {
+      if (settled) return;
+      settled = true;
+      video.removeAttribute('src');
+      video.load();
+      if (isBlobFile) URL.revokeObjectURL(objectUrl);
+      resolve(result);
+    };
+
+    const timer = window.setTimeout(() => finish(null), 10000);
+
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
+    if (!isBlobFile) {
+      video.crossOrigin = 'anonymous';
+    }
+
+    const drawFrame = () => {
+      try {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        if (!vw || !vh) {
+          window.clearTimeout(timer);
+          finish(null);
+          return;
+        }
+        const maxWidth = 1280;
+        const scale = vw > maxWidth ? maxWidth / vw : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vw * scale);
+        canvas.height = Math.round(vh * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          window.clearTimeout(timer);
+          finish(null);
+          return;
+        }
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(
+          (blob) => {
+            window.clearTimeout(timer);
+            if (!blob) {
+              finish(null);
+              return;
+            }
+            const safeBase = baseName.replace(/\.[^.]+$/, '').replace(/[^a-z0-9-_]/gi, '-') || 'video-frame';
+            finish(new File([blob], `${safeBase}-thumb.jpg`, { type: 'image/jpeg' }));
+          },
+          'image/jpeg',
+          0.86
+        );
+      } catch {
+        window.clearTimeout(timer);
+        finish(null);
+      }
+    };
+
+    video.addEventListener(
+      'loadeddata',
+      () => {
+        const targetTime =
+          Number.isFinite(video.duration) && video.duration > 0.2 ? Math.min(0.1, video.duration * 0.05) : 0;
+        if (targetTime > 0) {
+          video.addEventListener('seeked', drawFrame, { once: true });
+          try {
+            video.currentTime = targetTime;
+          } catch {
+            drawFrame();
+          }
+        } else {
+          drawFrame();
+        }
+      },
+      { once: true }
+    );
+
+    video.addEventListener(
+      'error',
+      () => {
+        window.clearTimeout(timer);
+        finish(null);
+      },
+      { once: true }
+    );
+
+    video.src = objectUrl;
+  });
+}
+
 interface VideoDeviceUploaderProps {
   currentStoragePath?: string | null;
   onUploaded: (storagePath: string) => void;
+  onThumbnailCaptured?: (result: { storagePath: string; signedUrl: string | null }) => void;
   onClear?: () => void;
 }
 
 export function VideoDeviceUploader({
   currentStoragePath,
   onUploaded,
+  onThumbnailCaptured,
   onClear,
 }: VideoDeviceUploaderProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -167,6 +269,20 @@ export function VideoDeviceUploader({
     setProgress(0);
 
     try {
+      const framePromise = onThumbnailCaptured
+        ? captureVideoFirstFrameFile(file, file.name)
+            .then(async (thumbFile) => {
+              if (!thumbFile) return null;
+              const thumbUpload = uploadStorageAsset({
+                bucket: 'portfolio-thumbnails',
+                file: thumbFile,
+                folder: 'thumbnails',
+              });
+              return thumbUpload.promise;
+            })
+            .catch(() => null)
+        : Promise.resolve(null);
+
       const ctrl = uploadStorageAsset({
         bucket: 'portfolio-videos',
         file,
@@ -174,8 +290,11 @@ export function VideoDeviceUploader({
         onProgress: setProgress,
       });
       controllerRef.current = ctrl;
-      const result = await ctrl.promise;
+      const [result, thumbResult] = await Promise.all([ctrl.promise, framePromise]);
       onUploaded(result.storagePath);
+      if (thumbResult && onThumbnailCaptured) {
+        onThumbnailCaptured(thumbResult);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Video upload failed.');
     } finally {

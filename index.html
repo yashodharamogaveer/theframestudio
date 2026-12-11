@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03081C">
-<link id="site-favicon" rel="icon" type="image/png" href="/assets/aistudio/ChatGPT_Image_May_16__2026__07_42_19_PM_666a0877.png">
+<link id="site-favicon" rel="icon" type="image/png" href="/assets/logo-mark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -41,11 +41,12 @@ html.maint header{top:39px}
 header{position:fixed;top:0;left:0;right:0;z-index:50;padding-top:env(safe-area-inset-top,0px);background:var(--hdr-bg);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
 .logo{display:flex;align-items:center;gap:10px;font:700 17px "Space Grotesk",sans-serif;white-space:nowrap}
-.logo img.brand-logo{height:44px;width:auto;aspect-ratio:14/5;object-fit:cover;object-position:50% 51%;border-radius:6px;display:block}
+.logo img{width:auto;height:40px;display:block}
 .logo img.custom-logo{height:40px;width:auto;max-width:200px;object-fit:contain;display:block}
 .flk{position:relative;width:min(340px,86%);container-type:inline-size}
-.flogo.brand-logo{width:100%;height:auto;aspect-ratio:14/5;object-fit:cover;object-position:50% 51%;border-radius:8px;display:block}
+.flogo{width:100%;height:auto;display:block}
 .flogo.custom-logo{width:100%;height:auto;max-height:110px;object-fit:contain;display:block}
+.flk span{position:absolute;left:30.5%;top:82.6%;transform:translateY(-50%);font:500 3.5cqw/1 Manrope,sans-serif;letter-spacing:.16em;color:#e6ebff;white-space:nowrap}
 nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0;font-size:15px;color:var(--mut)}
 nav a:hover{color:var(--gold)}
 .burger{display:none;background:none;border:1px solid var(--line);border-radius:4px;width:42px;height:42px}
@@ -90,7 +91,7 @@ nav ul.open{transform:none}nav li a{display:block;padding:14px 0;border-bottom:1
 .chip[aria-pressed=true]{background:var(--gold);color:#03081C;border-color:var(--gold);font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .tile{position:relative;aspect-ratio:4/5;border:1px solid var(--line);border-radius:6px;overflow:hidden;text-align:left;padding:16px;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(160deg,hsl(var(--h,220) 48% 18%),#03081C);animation:fade .3s}
-.tile img.tile-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.tile img.tile-bg,.tile video.tile-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
 .tile.has-img:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,8,28,.12) 20%,rgba(3,8,28,.88) 92%);z-index:1}
 .tile:before{content:"";position:absolute;inset:14px;border:1px solid rgba(245,239,224,.28);transition:.3s;z-index:2;pointer-events:none}
 .tile:hover:before{inset:6px;border-color:var(--gold)}
@@ -172,7 +173,7 @@ section{padding:80px 0}
 h2{font-size:clamp(34px,10.5vw,46px)}
 main{counter-reset:sc}section h2:before{counter-increment:sc;content:"SCENE 0" counter(sc);display:block;font:500 12px "Space Grotesk";letter-spacing:.22em;color:var(--gold);margin-bottom:16px}
 section .wrap>p{font-size:16px;line-height:1.7}
-.logo{font-size:15px;gap:9px}.logo img.brand-logo{height:36px}
+.logo{font-size:15px;gap:9px}.logo img{height:34px}
 .hero{align-items:flex-end;padding:92px 0 124px;min-height:100svh}
 .ph{width:100%;height:66%;bottom:auto;background-position:68% 35%}
 .ph:after{background:linear-gradient(180deg,rgba(3,8,28,.6) 0,transparent 24%,transparent 40%,var(--bg) 98%)}
@@ -235,7 +236,7 @@ html.kb .dock{display:none}
 <body>
 <div class="mt-banner" id="mt-banner" role="status"></div>
 <header><div class="wrap nav">
-<a class="logo" href="#top" aria-label="The Frame Studio home"><img id="hdr-logo" class="brand-logo" src="/assets/aistudio/ChatGPT_Image_May_16__2026__07_42_19_PM_666a0877.png" alt="The Frame Studio" width="123" height="44"></a>
+<a class="logo" href="#top" aria-label="The Frame Studio home"><img id="hdr-logo" src="/assets/logo-mark.png" alt="" width="38" height="40"><span id="hdr-name">THE FRAME STUDIO</span></a>
 <nav><ul id="menu"><li><a href="#services">Services</a></li><li><a href="#packages">Packages</a></li><li><a href="#work">Our Work</a></li><li><a href="#process">Process</a></li><li><a href="#faq">FAQ</a></li><li><a href="#contact">Contact</a></li><li class="mb"><a class="btn" id="hdr-wa-mb" data-wa="Hi The Frame Studio! I would like to book a shoot.">Book a Shoot</a></li></ul></nav>
 <a class="btn sm bk" id="hdr-wa" data-wa="Hi The Frame Studio! I would like to book a shoot.">Book a Shoot</a>
 <button class="burger" id="bg" aria-label="Menu" aria-expanded="false">☰</button>
@@ -300,7 +301,7 @@ html.kb .dock{display:none}
 </div></section>
 </main>
 
-<footer><div class="wrap fr"><div class="fb"><div class="flk"><img id="ftr-logo" class="flogo brand-logo" src="/assets/aistudio/ChatGPT_Image_May_16__2026__07_42_19_PM_666a0877.png" alt="The Frame Studio — Storytelling through frames" width="340" height="121"></div><p id="ftr-sub" style="margin-top:14px">Frame Productions · Frame Social · Frame Photography</p></div>
+<footer><div class="wrap fr"><div class="fb"><div class="flk"><img id="ftr-logo" class="flogo" src="/assets/logo-footer.png" alt="The Frame Studio" width="340" height="104"><span id="ftr-tagline">storytelling through frames</span></div><p id="ftr-sub" style="margin-top:14px">Frame Productions · Frame Social · Frame Photography</p></div>
 <div class="fc"><h3 id="ftr-h3">Contact us</h3><p id="ftr-loc" style="margin:8px 0 16px">Udupi, Karnataka</p>
 <div class="soc"><div class="so"><a class="s sw" data-wa="Hi The Frame Studio! I have an enquiry." aria-label="Chat on WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor"><use href="#wi"/></svg></a><small>WhatsApp</small></div><div class="so"><a class="s si" id="ig" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><path d="M17.5 6.5h.01"/></svg></a><small>Instagram</small></div><div class="so"><a class="s sp" id="cl" aria-label="Call us" title="Call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a><small>Call</small></div></div>
 <ul class="nums"><li>WhatsApp: <a data-wa="Hi The Frame Studio! I have an enquiry." id="wn"></a></li><li>Call: <a id="cn"></a></li></ul></div></div>

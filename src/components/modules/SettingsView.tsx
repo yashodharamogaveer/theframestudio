@@ -82,7 +82,18 @@ export function SettingsView() {
           .select('*')
           .eq('singleton_key', 'primary')
           .maybeSingle();
-        if (data) setSettings(data as WebsiteSettings);
+        if (data) {
+          const loaded = data as WebsiteSettings;
+          const isLegacyLogo = (v: string | null | undefined) =>
+            Boolean(v && /chatgpt-image-may-16/i.test(v));
+          setSettings({
+            ...loaded,
+            logo_path: isLegacyLogo(loaded.logo_path) ? null : loaded.logo_path,
+            logo_url: isLegacyLogo(loaded.logo_url) ? null : loaded.logo_url,
+            favicon_path: isLegacyLogo(loaded.favicon_path) ? null : loaded.favicon_path,
+            favicon_url: isLegacyLogo(loaded.favicon_url) ? null : loaded.favicon_url,
+          });
+        }
       } finally {
         setLoadingSettings(false);
       }
@@ -495,7 +506,7 @@ export function SettingsView() {
                     rows={3}
                   />
                   <ImageUploadField
-                    label="Agency Logo"
+                    label="Agency Logo (Optional Override)"
                     bucket="website-media"
                     folder="branding"
                     allowIconOrSvg
@@ -505,6 +516,7 @@ export function SettingsView() {
                       setSettings((s) => (s ? { ...s, logo_path: storagePath, logo_url: signedUrl } : s))
                     }
                     onClear={() => setSettings((s) => (s ? { ...s, logo_path: null, logo_url: null } : s))}
+                    hint="Leave empty to keep the initial FrameStudio header mark, wordmark, and footer tagline."
                   />
                   <ImageUploadField
                     label="Favicon"

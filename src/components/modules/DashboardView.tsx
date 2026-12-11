@@ -17,7 +17,7 @@ import type {
 } from '../../types/database';
 import { Button } from '../ui/Button';
 import { Card, SkeletonRows } from '../ui/Card';
-import { StorageImage } from '../ui/StorageImage';
+import { ProjectThumbnail } from '../ui/StorageImage';
 
 interface DashboardCounts {
   totalProjects: number;
@@ -316,11 +316,8 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               {recentProjects.map((proj) => (
                 <div key={proj.id} className="py-3 flex items-center gap-3">
                   <div className="w-16 h-11 rounded-lg overflow-hidden border border-[#E4DED1] shrink-0">
-                    <StorageImage
-                      bucket="portfolio-thumbnails"
-                      storagePath={proj.thumbnail_path}
-                      fallbackUrl={proj.thumbnail_url}
-                      alt={proj.title}
+                    <ProjectThumbnail
+                      project={proj}
                       fallbackLabel={proj.video_source}
                       className="w-full h-full object-cover"
                     />
